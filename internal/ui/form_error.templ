@@ -1,0 +1,13 @@
+package ui
+
+import "c4015/internal/session"
+
+templ FormError(message string) {
+	@Base("Form error - COMP 4015 News") {
+		<div class="page">
+			<h1>Unable to submit form</h1>
+			@FlashMessage(session.Flash{Message: message})
+			<a class="button" href="/posts">Back to news</a>
+		</div>
+	}
+}

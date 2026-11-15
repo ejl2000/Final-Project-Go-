@@ -1,0 +1,71 @@
+package posts
+
+import "c4015/internal/ui"
+import "c4015/internal/auth"
+import "time"
+
+templ Index(data IndexData) {
+	@ui.Base("Posts") {
+		<div class="page">
+			<div class="page-header">
+				<div>
+					<h1>COMP 4015 News</h1>
+					<p>See the newest posts here</p>
+				</div>
+				<a href="/posts/new" class="button">
+					<svg aria-hidden="true" class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>
+					New Post
+				</a>
+			</div>
+			<form method="get" action="/posts" role="search" class="post-search">
+				<label for="post-search" class="form-field">Search posts</label>
+				<div class="search-controls">
+					<input id="post-search" type="search" name="q" value={ data.Search } placeholder="Search titles and bodies" class="form-input"/>
+					<button type="submit" class="button search-action">Search</button>
+					if data.Search != "" {
+						<a href="/posts" class="edit-action search-action">Clear</a>
+					}
+				</div>
+			</form>
+			@ui.FlashMessage(data.Flash)
+			<div class="post-list">
+				if len(data.Posts) > 0 {
+					for _, post := range data.Posts {
+						<article class="post-card">
+							<h2><a href={ templ.SafeURL("/posts/" + post.ID) } class="post-title-link">{ post.Title }</a></h2>
+							<p>{ post.Body }</p>
+							<div class="post-footer">
+								<span>By { post.Author } · <time datetime={ post.CreatedAt.UTC().Format(time.RFC3339) }>{ post.CreatedAt.UTC().Format("Jan 2, 2006") }</time></span>
+								if auth.IsOwner(ctx, post.UserID) {
+									<div class="post-actions">
+										<a href={ templ.SafeURL("/posts/" + post.ID + "/edit") } aria-label={ "Edit post: " + post.Title } class="edit-action">
+											<svg aria-hidden="true" class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 5 5M4 20l4-1L20 7a2.8 2.8 0 0 0-4-4L4 15l-1 6Z"></path></svg>
+											Edit
+										</a>
+										<form method="post" action={ templ.SafeURL("/posts/" + post.ID + "/delete") }>
+											@ui.CSRF()
+											<button type="submit" aria-label={ "Delete post: " + post.Title } class="delete-action">
+												<svg aria-hidden="true" class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M5 6l1 14a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1l1-14M10 10v7M14 10v7"></path></svg>
+												Delete
+											</button>
+										</form>
+									</div>
+								}
+							</div>
+						</article>
+					}
+				} else {
+					<div class="empty-state">
+						if data.Search != "" {
+							<p>No posts match your search</p>
+							<p>Try another title or body keyword.</p>
+						} else {
+							<p>No posts yet</p>
+							<p>Create your first post to get started.</p>
+						}
+					</div>
+				}
+			</div>
+		</div>
+	}
+}

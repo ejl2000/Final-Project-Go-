@@ -1,0 +1,38 @@
+package posts
+
+import "c4015/internal/domain/posts"
+import "c4015/internal/ui"
+import "c4015/internal/auth"
+import "time"
+
+templ Detail(post posts.Post) {
+	@ui.Base(post.Title) {
+		<div class="page">
+			<div class="page-header">
+				<h1 class="post-detail-title">{ post.Title }</h1>
+				<a href="/posts" class="button">Back to posts</a>
+			</div>
+			<article class="post-card">
+				<p>{ post.Body }</p>
+				<div class="post-timestamps">
+					<div>Created at: <time datetime={ post.CreatedAt.UTC().Format(time.RFC3339) }>{ post.CreatedAt.UTC().Format("Jan 2, 2006 at 3:04:05 PM MST") }</time></div>
+					if post.UpdatedAt != nil {
+						<div>Updated at: <time datetime={ post.UpdatedAt.UTC().Format(time.RFC3339) }>{ post.UpdatedAt.UTC().Format("Jan 2, 2006 at 3:04:05 PM MST") }</time></div>
+					}
+				</div>
+				<div class="post-footer">
+					<span>By { post.Author }</span>
+					if auth.IsOwner(ctx, post.UserID) {
+						<div class="post-actions">
+							<a href={ templ.SafeURL("/posts/" + post.ID + "/edit") } class="edit-action">Edit post</a>
+							<form method="post" action={ templ.SafeURL("/posts/" + post.ID + "/delete") }>
+								@ui.CSRF()
+								<button type="submit" aria-label={ "Delete post: " + post.Title } class="delete-action">Delete post</button>
+							</form>
+						</div>
+					}
+				</div>
+			</article>
+		</div>
+	}
+}

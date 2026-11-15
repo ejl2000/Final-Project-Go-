@@ -1,0 +1,23 @@
+package ui
+
+templ ServerError(data ErrorData) {
+	@Base("500 - Internal Server Error") {
+		<div class="error-page server-error">
+			<h1>500</h1>
+			<h2>Internal Server Error</h2>
+			<p>Oops! Something went wrong on our end. We're working to fix the issue.</p>
+			<div class="error-details">
+				if data.ErrorMessage != "" {
+					<div><strong>Error:</strong> { data.ErrorMessage }</div>
+				} else {
+					<div>The request could not be completed. Please try again later.</div>
+				}
+				<div><strong>Path:</strong> { data.Path }</div>
+				<div><strong>Method:</strong> { data.Method }</div>
+				<div><strong>Time:</strong> { data.Timestamp }</div>
+			</div>
+			<p>Please try again later or contact support if the problem persists.</p>
+			<a href="/" class="error-button">Go to Homepage</a>
+		</div>
+	}
+}

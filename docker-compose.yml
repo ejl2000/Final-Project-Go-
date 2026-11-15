@@ -1,0 +1,211 @@
+services:
+  app:
+    init: true
+    cap_add:
+      - SYS_PTRACE
+    build: &development-build
+      context: .
+      target: development
+    depends_on:
+      db:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+    environment:
+      - GIN_MODE=debug
+      - APP_URL=http://localhost:9000
+      - VALKEY_ADDR=valkey:6379
+      - SESSION_COOKIE_SECURE=false
+      - PGHOST=db
+      - PGPORT=5432
+      - PGDATABASE=posts_db_application
+      - PGUSER=postgres
+      - PGPASSWORD=postgres
+      - PGSSLMODE=disable
+    # Build inside Linux, then always start the application under Delve.
+    command:
+      - sh
+      - -ec
+      - |
+        if npm ci &&
+           go tool templ generate &&
+           npm run build &&
+           go build -gcflags="all=-N -l" -o tmp/http_server ./cmd/web; then
+          exec dlv exec ./tmp/http_server \
+            --headless --listen=0.0.0.0:2345 --api-version=2 \
+            --accept-multiclient --continue --only-same-user=false
+        else
+          echo "Build failed. Waiting for Compose Watch to sync the next edit." >&2
+          exec sleep infinity
+        fi
+    ports:
+      - "9000:9000"
+      - "127.0.0.1:2345:2345"
+    volumes:
+      # Share templates and generated Go files with the host editor.
+      - ./internal/ui:/app/internal/ui
+      - ./logs:/app/logs
+      - ./node_modules:/app/node_modules
+      - go-mod-cache:/go/pkg/mod
+      - go-build-cache:/root/.cache/go-build
+    develop:
+      watch:
+        - action: sync+restart
+          path: ./internal
+          target: /app/internal
+          initial_sync: true
+          ignore:
+            - ui/
+        - action: restart
+          path: ./internal/ui
+          # Generation writes to the bind mount; do not trigger another build.
+          ignore:
+            - "**/*_templ.go"
+        - action: sync+restart
+          path: ./cmd/web
+          target: /app/cmd/web
+          initial_sync: true
+        - action: sync+restart
+          path: ./vite.config.js
+          target: /app/vite.config.js
+          initial_sync: true
+        - action: rebuild
+          path: ./go.mod
+        - action: rebuild
+          path: ./go.sum
+        - action: rebuild
+          path: ./package.json
+        - action: rebuild
+          path: ./package-lock.json
+        - action: rebuild
+          path: ./Dockerfile
+        - action: rebuild
+          path: ./.dockerignore
+
+  # This simple queue supports exactly one sequential worker.
+  worker:
+    build: *development-build
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    environment: &worker-environment
+      PGHOST: db
+      PGPORT: 5432
+      PGDATABASE: posts_db_application
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGSSLMODE: disable
+      SMTP_ADDR: mailpit:1025
+    command: ["go", "run", "./cmd/worker"]
+    volumes:
+      - go-mod-cache:/go/pkg/mod
+      - go-build-cache:/root/.cache/go-build
+    develop:
+      watch:
+        - action: sync+restart
+          path: ./internal/database
+          target: /app/internal/database
+          initial_sync: true
+        - action: sync+restart
+          path: ./internal/jobs
+          target: /app/internal/jobs
+          initial_sync: true
+        - action: sync+restart
+          path: ./cmd/worker
+          target: /app/cmd/worker
+          initial_sync: true
+        - action: rebuild
+          path: ./go.mod
+        - action: rebuild
+          path: ./go.sum
+
+  mailpit:
+    image: axllent/mailpit:v1.27
+    ports:
+      - "127.0.0.1:8025:8025"
+    volumes:
+      - mailpit-data:/data
+    environment:
+      MP_DATABASE: /data/mailpit.db
+
+  # One-off commands need a bind mount to write changes back to the checkout.
+  tools:
+    build: *development-build
+    environment:
+      <<: *worker-environment
+      VALKEY_ADDR: valkey:6379
+    volumes:
+      - .:/app
+      - go-mod-cache:/go/pkg/mod
+      - go-build-cache:/root/.cache/go-build
+    profiles:
+      - tools
+
+  valkey:
+    image: valkey/valkey:8-alpine
+    command: ["valkey-server", "--appendonly", "yes"]
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - valkey-data:/data
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  db:
+    image: postgres:17-alpine
+    environment:
+      - POSTGRES_DB=posts_db_application
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  migrate:
+    build:
+      context: .
+      target: development
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      - PGHOST=db
+      - PGPORT=5432
+      - PGDATABASE=posts_db_application
+      - PGUSER=postgres
+      - PGPASSWORD=postgres
+      - PGSSLMODE=disable
+    command:
+      - migrate
+      - -path
+      - /app/migrations
+      # The PostgreSQL driver reads the connection settings from PG* variables.
+      # Keep the trailing slash so URL normalization does not produce "postgres:".
+      - -database
+      - postgres:///
+      - up
+    volumes:
+      - .:/app
+      - go-mod-cache:/go/pkg/mod
+      - go-build-cache:/root/.cache/go-build
+    profiles:
+      - tools
+
+volumes:
+  go-mod-cache:
+  go-build-cache:
+  postgres-data:
+  valkey-data:
+  mailpit-data:

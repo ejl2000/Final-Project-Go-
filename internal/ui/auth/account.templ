@@ -1,0 +1,66 @@
+package auth
+
+import "c4015/internal/auth"
+import "c4015/internal/session"
+import "c4015/internal/ui"
+
+templ Account(flash session.Flash) {
+	@ui.Base("My Account") {
+		<div class="page">
+			<div class="page-header"><h1>My Account</h1><a class="button" href="/posts">Back to news</a></div>
+			@ui.FlashMessage(flash)
+			if auth.CurrentUser(ctx).EmailVerifiedAt != nil {
+				<p>Email verified</p>
+			} else {
+				<p>Email not verified</p>
+				<form method="post" action="/account/verification">
+					@ui.CSRF()
+					<button class="button" type="submit">Send verification email</button>
+				</form>
+			}
+			<hr class="my-8 border-neutral-700"/>
+			<form class="post-form" method="post" action="/account/username" novalidate>
+				@ui.CSRF()
+				<label class="form-field">
+					Email
+					<input class="form-input cursor-not-allowed opacity-60" type="email" name="email" value={ auth.CurrentUser(ctx).Email } disabled/>
+				</label>
+				<label class="form-field">
+					Username
+					@ui.FieldError(flash.FieldErrors["username"])
+					if username, ok := flash.Values["username"]; ok {
+						<input class="form-input" name="username" required maxlength="100" autocomplete="username" value={ username }/>
+					} else {
+						<input class="form-input" name="username" required maxlength="100" autocomplete="username" value={ auth.CurrentUser(ctx).Username }/>
+					}
+				</label>
+				<button class="button" type="submit">Save changes</button>
+			</form>
+			<hr class="my-8 border-neutral-700"/>
+			<h2>Update password</h2>
+			<form class="post-form" method="post" action="/account/password" novalidate>
+				@ui.CSRF()
+				<label class="form-field">
+					Current password
+					@ui.FieldError(flash.FieldErrors["current_password"])
+					<input class="form-input" type="password" name="current_password" autocomplete="current-password"/>
+				</label>
+				<label class="form-field">
+					New password
+					@ui.FieldError(flash.FieldErrors["password"])
+					<input class="form-input" type="password" name="password" autocomplete="new-password"/>
+					<span>Use 12-128 characters.</span>
+				</label>
+				<button class="button" type="submit">Update password</button>
+			</form>
+			<hr class="my-8 border-neutral-700"/>
+			<h2>Deactivate account</h2>
+			<p>Deactivation prevents sign-in and keeps your existing posts. It cannot be undone here.</p>
+			<form class="post-form" method="post" action="/account/deactivate">
+				@ui.CSRF()
+				<label><input type="checkbox" name="confirm" value="deactivate" required/> I want to deactivate my account.</label>
+				<button class="button" type="submit">Deactivate account</button>
+			</form>
+		</div>
+	}
+}

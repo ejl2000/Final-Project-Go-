@@ -1,0 +1,188 @@
+@import "tailwindcss" source(none);
+@source "../../ui/**/*.templ";
+
+@theme {
+  --font-sans: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  --font-mono: "Courier New", monospace;
+}
+
+@layer base {
+  body {
+    @apply flex min-h-screen flex-col bg-neutral-950 font-sans leading-relaxed text-neutral-200;
+  }
+}
+
+@layer components {
+  .flash-message { @apply mb-4 rounded-lg border p-4 text-sm; }
+  .flash-error { @apply border-red-400 bg-red-400/10 text-red-200; }
+  .flash-success { @apply border-green-400 bg-green-400/10 text-green-200; }
+  .app-shell { @apply mx-auto my-auto w-full max-w-3xl p-4 md:p-8; }
+  .top-nav { @apply w-full border-b border-neutral-700 bg-neutral-900; }
+  .top-nav-content { @apply flex w-full flex-wrap items-center justify-between gap-3 px-4 py-3 md:px-8; }
+  .top-nav-account { @apply ml-auto flex min-w-0 flex-wrap items-center justify-end gap-3; }
+  .top-nav-username { @apply max-w-48 truncate text-sm; }
+  .account-dropdown { @apply relative; }
+  .account-toggle { @apply flex cursor-pointer list-none items-center gap-2; }
+  .account-toggle::-webkit-details-marker { display: none; }
+  .account-chevron { @apply transition-transform; }
+  .account-dropdown[open] .account-chevron { @apply rotate-180; }
+  .account-menu { @apply absolute right-0 top-full z-50 mt-2 w-44 overflow-hidden rounded-lg border border-neutral-700 bg-neutral-900 p-1 shadow-xl; }
+  .account-menu-item { @apply block w-full rounded-md px-4 py-2 text-left text-sm text-neutral-200 hover:bg-neutral-800 hover:text-violet-200 focus-visible:outline-2 focus-visible:outline-violet-400; }
+
+  .page {
+    @apply w-full max-w-3xl rounded-2xl border border-neutral-700 bg-neutral-900 p-6 shadow-2xl md:p-10;
+  }
+  .page-header {
+    @apply mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-neutral-700 pb-6;
+  }
+  .button {
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-violet-400 px-4 py-2.5 text-sm font-semibold text-neutral-950 no-underline transition-colors hover:bg-violet-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-violet-400;
+  }
+  .post-card {
+    @apply min-w-0 rounded-xl border border-neutral-700 bg-neutral-800 p-5 md:p-6;
+  }
+  .post-footer {
+    @apply flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-t border-neutral-700 pt-3;
+  }
+  .edit-action, .delete-action {
+    @apply inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-md px-3 py-2 text-xs font-medium no-underline transition-colors focus-visible:outline-2 focus-visible:outline-offset-2;
+  }
+  .edit-action {
+    @apply text-violet-300 hover:bg-violet-400/10 focus-visible:outline-violet-400;
+  }
+  .delete-action {
+    @apply text-red-300 hover:bg-red-500/10 focus-visible:outline-red-300;
+  }
+  .empty-state {
+    @apply rounded-xl border border-dashed border-neutral-700 px-6 py-12 text-center;
+  }
+  .error-page {
+    @apply max-w-xl rounded-xl bg-neutral-900 p-6 text-center shadow-xl md:p-12;
+  }
+  .error-details {
+    @apply my-6 rounded-md bg-neutral-800 p-4 text-left font-mono text-sm;
+  }
+  .form-field {
+    @apply grid gap-2 font-semibold text-neutral-300;
+  }
+  .field-error {
+    @apply text-sm font-medium text-red-300;
+  }
+  .form-input {
+    @apply w-full rounded-md border border-neutral-700 bg-neutral-800 p-3 text-neutral-200 placeholder:text-neutral-400 focus:border-violet-400 focus:outline-none;
+  }
+  textarea.form-input {
+    @apply resize-y;
+  }
+  .error-button {
+    @apply mt-6 inline-block rounded-md px-8 py-3 font-semibold text-neutral-950 no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current;
+  }
+  .panel {
+    @apply mb-8 rounded-xl bg-neutral-800 p-6;
+  }
+  .info-row {
+    @apply flex justify-between border-b border-neutral-700 py-3 last:border-b-0;
+  }
+  .endpoint {
+    @apply rounded-lg border-2 border-violet-400 bg-neutral-800 p-6 text-inherit no-underline;
+  }
+  .page-header h1 {
+    @apply mb-1 text-3xl font-bold tracking-tight text-violet-400;
+  }
+  .page p {
+    @apply text-sm text-neutral-400;
+  }
+  .post-card h2 {
+    @apply mb-2 text-lg font-semibold tracking-tight break-words text-neutral-200;
+  }
+  .post-title-link {
+    @apply rounded text-inherit no-underline hover:text-violet-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-violet-400;
+  }
+  .post-detail-title {
+    @apply min-w-0 flex-1 break-words;
+  }
+  .post-card > p {
+    @apply mb-5 text-sm leading-relaxed break-words whitespace-pre-wrap text-neutral-300;
+  }
+  .post-footer > span {
+    @apply min-w-0 text-xs break-words text-neutral-400;
+  }
+  .post-timestamps {
+    @apply mb-4 grid gap-1 text-xs text-neutral-400;
+  }
+  .empty-state p:first-child {
+    @apply mb-1 text-sm font-medium text-neutral-200;
+  }
+  .post-list {
+    @apply grid gap-4;
+  }
+  .post-search {
+    @apply mb-6 grid gap-2;
+  }
+  .search-controls {
+    @apply flex flex-wrap items-center gap-3;
+  }
+  .search-controls .form-input {
+    @apply min-w-0 flex-1 basis-48;
+  }
+  .search-action {
+    @apply h-11 w-24 shrink-0 justify-center rounded-lg px-4 py-2.5 text-sm font-semibold;
+  }
+  .post-actions {
+    @apply flex items-center gap-2;
+  }
+  .icon {
+    @apply size-4 shrink-0;
+  }
+  .error-page h2 {
+    @apply my-4 text-2xl font-bold text-neutral-300;
+  }
+  .error-page p {
+    @apply leading-relaxed text-neutral-400;
+  }
+  .error-details > div {
+    @apply my-2 break-all;
+  }
+  .not-found strong {
+    @apply font-bold text-red-400;
+  }
+  .not-found h1 {
+    @apply text-6xl font-bold text-red-400 md:text-8xl;
+  }
+  .not-found .error-button {
+    @apply bg-red-400;
+  }
+  .page-header p {
+    @apply text-sm text-neutral-400;
+  }
+  .post-form {
+    @apply grid gap-5;
+  }
+  .panel h2 {
+    @apply mb-4 text-xl font-bold text-neutral-200;
+  }
+  .info-row > span:first-child {
+    @apply font-semibold text-neutral-300;
+  }
+  .endpoint h3 {
+    @apply mb-2 text-lg font-bold text-violet-400;
+  }
+  .endpoints {
+    @apply mt-4 grid sm:grid-cols-2 gap-4;
+  }
+  .status-badge {
+    @apply ml-2 rounded-full bg-green-800 px-3 py-1 text-sm text-green-200;
+  }
+  .home-title {
+    @apply mb-2 text-center text-4xl font-bold text-violet-400;
+  }
+  .server-error strong {
+    @apply font-bold text-orange-400;
+  }
+  .server-error h1 {
+    @apply text-6xl font-bold text-orange-400 md:text-8xl;
+  }
+  .server-error .error-button {
+    @apply bg-orange-400;
+  }
+}

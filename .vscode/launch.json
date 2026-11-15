@@ -1,0 +1,18 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Attach to Go app (Docker)",
+      "type": "go",
+      "request": "attach",
+      "mode": "remote",
+      "debugAdapter": "legacy",
+      "host": "127.0.0.1",
+      "port": 2345,
+      "apiVersion": 2,
+      "substitutePath": [
+        { "from": "${workspaceFolder}", "to": "/app" }
+      ]
+    }
+  ]
+}

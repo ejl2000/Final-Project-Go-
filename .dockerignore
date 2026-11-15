@@ -1,0 +1,12 @@
+.git
+.agents
+.codex
+.aws
+.DS_Store
+node_modules
+tmp
+.cache
+*.log
+coverage*.out
+coverage.html
+logs/

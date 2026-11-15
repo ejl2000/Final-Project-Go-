@@ -1,0 +1,39 @@
+package auth
+
+import "c4015/internal/ui"
+import "c4015/internal/session"
+
+templ Register(flash session.Flash) {
+	@ui.AuthBase("Register") {
+		<div class="page">
+			<header class="mb-6 text-center">
+				<a class="text-xl font-bold text-violet-300 hover:text-violet-200" href="/posts">COMP 4015 News</a>
+			</header>
+			<div class="page-header justify-center text-center">
+				<h1>Register</h1>
+			</div>
+			@ui.FlashMessage(flash)
+			<form class="post-form" method="post" novalidate action="/register">
+				@ui.CSRF()
+				<label class="form-field">
+					Username
+					@ui.FieldError(flash.FieldErrors["username"])
+					<input class="form-input" type="text" name="username" value={ flash.Values["username"] } autocomplete="username" required maxlength="100"/>
+				</label>
+				<label class="form-field">
+					Email
+					@ui.FieldError(flash.FieldErrors["email"])
+					<input class="form-input" type="text" inputmode="email" name="email" value={ flash.Values["email"] } autocomplete="email"/>
+				</label>
+				<label class="form-field">
+					Password
+					@ui.FieldError(flash.FieldErrors["password"])
+					<input class="form-input" type="password" name="password" autocomplete="new-password"/>
+					<span>Use 12-128 characters.</span>
+				</label>
+				<button class="button" type="submit">Register</button>
+				<a class="edit-action" href="/login">Already registered? Log in</a>
+			</form>
+		</div>
+	}
+}

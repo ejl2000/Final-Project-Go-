@@ -1,0 +1,28 @@
+package auth
+
+import "c4015/internal/ui"
+import "c4015/internal/session"
+
+templ VerifyEmail(token string) {
+	@ui.Base("Verify email") {
+		<div class="page">
+			<h1>Verify your email</h1>
+			<p>Confirm ownership of the email address that received this link.</p>
+			<form class="post-form" method="post" action={ templ.SafeURL("/verify-email/" + token) }>
+				@ui.CSRF()
+				<button class="button" type="submit">Verify email</button>
+			</form>
+		</div>
+	}
+}
+
+templ VerificationResult(flash session.Flash) {
+	@ui.Base("Email verification") {
+		<div class="page">
+			<h1>Email verification</h1>
+			@ui.FlashMessage(flash)
+			<a class="button" href="/account">My Account</a>
+			<a class="button" href="/posts">Back to news</a>
+		</div>
+	}
+}

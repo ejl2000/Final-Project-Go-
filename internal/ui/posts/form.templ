@@ -1,0 +1,32 @@
+package posts
+
+import "c4015/internal/ui"
+
+templ Form(data FormData) {
+	@ui.Base(data.Title) {
+		<div class="page">
+			<div class="page-header">
+				<div>
+					<h1>{ data.Title }</h1>
+					<p>{ data.Description }</p>
+				</div>
+				<a href="/posts" class="button">Back</a>
+			</div>
+			@ui.FlashMessage(data.Flash)
+			<form class="post-form" action={ templ.SafeURL(data.Action) } method="post" novalidate>
+				@ui.CSRF()
+				<label class="form-field">
+					Title
+					@ui.FieldError(data.Flash.FieldErrors["title"])
+					<input class="form-input" name="title" type="text" value={ data.Form.Title } placeholder="Post title"/>
+				</label>
+				<label class="form-field">
+					Body
+					@ui.FieldError(data.Flash.FieldErrors["body"])
+					<textarea class="form-input" name="body" rows="5" placeholder="What is this post about?">{ data.Form.Body }</textarea>
+				</label>
+				<button class="button" type="submit">{ data.SubmitLabel }</button>
+			</form>
+		</div>
+	}
+}

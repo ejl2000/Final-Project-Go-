@@ -1,0 +1,63 @@
+package ui
+
+import "c4015/internal/assets"
+import "c4015/internal/auth"
+
+templ Base(title string) {
+	@layout(title, true) {
+		{ children... }
+	}
+}
+
+templ AuthBase(title string) {
+	@layout(title, false) {
+		{ children... }
+	}
+}
+
+templ layout(title string, showNavigation bool) {
+	<!DOCTYPE html>
+	<html lang="en">
+		<head>
+			<meta charset="UTF-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+			<title>{ title }</title>
+			<link rel="stylesheet" href={ assets.URL("dist/tailwind.css") }/>
+			<link rel="icon" href={ assets.URL("favicon.ico") } type="image/x-icon"/>
+		</head>
+		<body>
+			if showNavigation {
+				<header class="top-nav">
+					<nav class="top-nav-content" aria-label="Account">
+						<a class="edit-action text-xl font-bold" href="/posts">COMP 4015 News</a>
+						if user := auth.CurrentUser(ctx); user.ID != "" {
+							<div class="top-nav-account">
+								<details class="account-dropdown">
+									<summary class="button account-toggle">
+										<span class="top-nav-username">{ user.Username }</span>
+										<svg class="icon account-chevron" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>
+									</summary>
+									<div class="account-menu">
+										<a class="account-menu-item" href="/account">My Account</a>
+										<form method="post" action="/logout">
+											@CSRF()
+											<button class="account-menu-item" type="submit">Log out</button>
+										</form>
+									</div>
+								</details>
+							</div>
+						} else {
+							<div class="top-nav-account">
+								<a class="edit-action" href="/login">Login</a>
+								<a class="button" href="/register">Register</a>
+							</div>
+						}
+					</nav>
+				</header>
+			}
+			<main class="app-shell">
+				{ children... }
+			</main>
+		</body>
+	</html>
+}

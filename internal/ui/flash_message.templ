@@ -1,0 +1,13 @@
+package ui
+
+import "c4015/internal/session"
+
+templ FlashMessage(flash session.Flash) {
+	if flash.Message != "" {
+		if flash.Kind == session.Success {
+			<div class="flash-message flash-success" role="status">{ flash.Message }</div>
+		} else {
+			<div class="flash-message flash-error" role="alert">{ flash.Message }</div>
+		}
+	}
+}

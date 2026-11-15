@@ -1,0 +1,7 @@
+node_modules/
+tmp/
+server.log
+coverage*.out
+coverage.html
+internal/assets/static/dist/
+logs/

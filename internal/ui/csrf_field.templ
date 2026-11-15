@@ -1,0 +1,7 @@
+package ui
+
+import "c4015/internal/csrf"
+
+templ CSRF() {
+	<input type="hidden" name="csrf_token" value={ csrf.Token(ctx) }/>
+}

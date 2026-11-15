@@ -1,0 +1,4 @@
+# Keep container build files and embedded shell commands consistent on every OS.
+Dockerfile text eol=lf
+Makefile text eol=lf
+docker-compose.yml text eol=lf
