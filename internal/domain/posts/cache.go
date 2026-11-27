@@ -1,8 +1,8 @@
 package posts
 
 import (
-	"c4015/internal/exercises"
 	"context"
+	"encoding/json"
 	"time"
 )
 
@@ -26,20 +26,46 @@ type ListingCache struct {
 }
 
 func NewListingCache(repository listingRepository, store listingStore, ttl time.Duration) *ListingCache {
-	return &ListingCache{repository: repository, store: store, ttl: ttl}
+	return &ListingCache{
+		repository: repository,
+		store:      store,
+		ttl:        ttl,
+	}
 }
 
-// All reuses a recent post listing to avoid querying the database on every listing request
+// All retrieves posts from Valkey or loads them from the database on a cache miss.
 func (cache *ListingCache) All(ctx context.Context) ([]Post, error) {
-	// TODO: Read listingCacheKey from Valkey using cache.store.Get; decode cached JSON into posts if found.
-	// On a missing key, call cache.repository.All(ctx) to load rows from the posts table.
+	cached, found, err := cache.store.Get(ctx, listingCacheKey)
+	if err != nil {
+		return nil, err
+	}
 
-	// Encode the posts as JSON and store them in Valkey using cache.store.Set with cache.ttl.
-	// Valkey manages expiration - we don't need to keep track of this in our application code.
-	return nil, exercises.ErrNotImplemented
+	if found {
+		var postList []Post
+		if err := json.Unmarshal(cached, &postList); err == nil {
+			return postList, nil
+		}
+		// Invalid cached JSON is treated as a cache miss.
+	}
+
+	postList, err := cache.repository.All(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	data, err := json.Marshal(postList)
+	if err != nil {
+		return nil, err
+	}
+
+	if err := cache.store.Set(ctx, listingCacheKey, data, cache.ttl); err != nil {
+		return nil, err
+	}
+
+	return postList, nil
 }
 
-// Invalidate makes the next listing request reload posts after a mutation
+// Invalidate makes the next listing request reload posts after a mutation.
 func (cache *ListingCache) Invalidate(ctx context.Context) error {
 	return cache.store.Delete(ctx, listingCacheKey)
 }
