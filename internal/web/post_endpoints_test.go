@@ -132,3 +132,5 @@ func TestDeletePost(t *testing.T) {
 
 	assertText(t, owner, "/posts", "Post deleted successfully.")
 }
+
+//make changes
