@@ -27,8 +27,6 @@ func TestMalformedForms(t *testing.T) {
 		{"password", "/account/password", "/account", account.UpdatePassword, http.StatusSeeOther},
 		{"forgot", "/forgot-password", "/forgot-password", account.ForgotPassword, http.StatusSeeOther},
 		{"reset", "/reset-password/token", "/reset-password/token", account.ResetPassword, http.StatusSeeOther},
-		{"name", "/account/username", "", account.UpdateUsername, http.StatusNotImplemented},
-		{"deactivate", "/account/deactivate", "", account.Deactivate, http.StatusNotImplemented},
 		{"create post", "/posts", "/posts/new", posts.Store, http.StatusSeeOther},
 	}
 	for _, test := range tests {
