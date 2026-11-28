@@ -59,7 +59,7 @@ func Routes(postRepository *posts.PostRepository, userRepository *users.Reposito
 	router.GET("/", posts.Index)
 	router.GET("/posts", posts.Index)
 	router.GET("/posts/:id", posts.Show)
-	router.GET("/verify-email/:token", accounts.ShowVerification)
+	router.GET("/verify-email/:token", accounts.ShowVerificationResult)
 	router.POST("/verify-email/:token", accounts.VerifyEmail)
 	router.GET("/verification-result", accounts.ShowVerificationResult)
 	router.GET("/form-error", accounts.ShowFormError)
